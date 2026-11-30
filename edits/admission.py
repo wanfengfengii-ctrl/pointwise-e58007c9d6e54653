@@ -2,6 +2,8 @@ from canvas.catalog import RequestConflict, require_canvas, require_id
 from canvas.database import write_transaction
 from canvas.layout import parse_cell
 from canvas.palette import require_color_name
+from borrow.rendering import refresh_target_window, visible_pixels
+from borrow.windows import find_source_window, find_target_window
 from edits.effects import EditEffect, save_edit_effect
 from edits.fill import plan_fill
 from edits.point import plan_point
@@ -46,12 +48,26 @@ def apply_edit(connection, canvas_id, operation_id, edit):
             return previous
 
         canvas = require_canvas(connection, canvas_id)
-        current = view_picture(connection, canvas_id)
-        cells = plan_edit(canvas, current.pixels, request)
+        target_window = find_target_window(connection, canvas_id)
+        source_window = find_source_window(connection, canvas_id)
+
+        if target_window is not None:
+            current_pixels = visible_pixels(connection, canvas, target_window)
+        else:
+            current = view_picture(connection, canvas_id)
+            current_pixels = current.pixels
+
+        cells = plan_edit(canvas, current_pixels, request)
         color = request['color']
         sequence = next_edit_sequence(connection, canvas_id)
-        revision = append_revision(connection, canvas_id, apply_coverage(current.pixels, cells, color))
+        new_pixels = apply_coverage(current_pixels, cells, color)
+        revision = append_revision(connection, canvas_id, new_pixels)
         receipt = EditReceipt(canvas_id, operation_id, sequence, request, revision.revision_id)
         save_edit_receipt(connection, receipt)
         save_edit_effect(connection, EditEffect(canvas_id, operation_id, sequence, color, cells))
+
+        # A source wall's accepted stroke may change the picture borrowed by its
+        # target window; both formal revisions land in this same transaction.
+        if source_window is not None:
+            refresh_target_window(connection, source_window)
         return receipt

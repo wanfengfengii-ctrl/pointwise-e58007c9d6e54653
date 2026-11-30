@@ -34,6 +34,7 @@ python3 -B -m canvas.http --db /tmp/songqiao-mural.sqlite3 --port 8000
 | `POST /undo` | `canvas_id`, `operation_id`, `target_id` | `canvas_id`, `operation_id`, `target_id`, `revision_id` |
 | `POST /publish` | `canvas_id`, `revision_id` | `publication_id`, `canvas_id`, `revision_id`, `artwork_base64` |
 | `GET /fetch` | 查询 `publication_id` | 与对应发布相同的归档内容和出处 |
+| `POST /color-window` | `window_id`, `source_canvas_id`, `target_canvas_id`, `row`, `start_col`, `end_col` | `window_id`, `layer_policy`, `source_revision_id`, `target_revision_id` |
 
 例如值班员可以提交样例的五格配置。
 
@@ -42,6 +43,14 @@ curl -sS http://127.0.0.1:8000/open -H 'Content-Type: application/json' -d '{"ca
 ```
 
 成功答复为 200。拒绝答复含 `error.code` 与 `error.message`。非法参数、未知草稿基础或不存在的撤笔目标返回 400。无效选稿出处返回 400，错误码为 `publication_source_rejected`。重复画布号和同号异参返回 409。未找到的读图、图稿或路径返回 404。创建、编辑、撤笔和发布在各自事务中提交。
+
+## 借色窗口径
+
+`POST /color-window` 在两面已开画的墙之间开一扇固定单向窗：从源墙的一行横带 `[start_col, end_col)` 借色，盖到目标墙同坐标格上。横带须非空、在两墙界内且不含保护格，两墙色板的色名集合须相同，源墙与目标墙须不同。每面墙至多参加一扇窗，无论担任源还是目标。全服务选定一种叠放口径，回执中的 `layer_policy` 公布该口径；本服务固定为 `underlay`，即借色位于目标墙全部本地笔之下。
+
+开窗成功生成一份目标墙正式修订，回执给出窗号、口径、开窗时的源墙修订号和新建目标修订号。同窗号同参按首次回执重放（重开服务后同样办理）；同窗号改参、或新窗涉及已参窗的墙面返回 409；其他无效请求返回 400。拒绝不写入任何修订，两墙版头保持原样。
+
+源墙的正式落笔或撤笔一旦改变目标可见图，源、目标两份正式修订在同一事务内提交；目标可见图不变时不新增目标修订。目标墙的填色按受理时的可见格色取区，撤笔只去掉该本地笔并保留其余笔的原覆盖，露出的借色取源墙当前正式格色；同色落笔同样保有覆盖。历史修订仍可按修订号读图，发布与领取继续以固定修订交稿，开窗前的已发图稿不受影响。
 
 ## 场景与计算口径
 

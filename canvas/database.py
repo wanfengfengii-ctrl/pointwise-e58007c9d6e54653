@@ -29,6 +29,7 @@ def write_transaction(connection):
 
 
 def initialize_database(path):
+    from borrow.windows import init_window_schema
     from canvas.catalog import init_canvas_schema
     from edition.archive import init_edition_schema
     from edits.effects import init_edit_effect_schema
@@ -45,3 +46,4 @@ def initialize_database(path):
         init_edit_effect_schema(connection)
         init_undo_schema(connection)
         init_edition_schema(connection)
+        init_window_schema(connection)

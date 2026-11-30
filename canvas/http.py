@@ -10,6 +10,7 @@ from canvas.database import initialize_database, open_database, read_transaction
 from canvas.registration import open_canvas
 from edition.publication import EditionNotFound, fetch_edition, publish_edition
 from edition.readiness import PublicationSourceRejected
+from borrow.admission import open_color_window
 from edits.admission import apply_edit
 from picture.views import PictureNotFound, view_picture
 from picture.withdrawal import undo_edit
@@ -22,6 +23,8 @@ POST_ROUTES = {
     '/apply': (apply_edit, ('canvas_id', 'operation_id', 'edit')),
     '/undo': (undo_edit, ('canvas_id', 'operation_id', 'target_id')),
     '/publish': (publish_edition, ('canvas_id', 'revision_id')),
+    '/color-window': (open_color_window, ('window_id', 'source_canvas_id', 'target_canvas_id',
+                                          'row', 'start_col', 'end_col')),
 }
 GET_ROUTES = {
     '/view': (view_picture, ('canvas_id',), ('revision_id',)),
