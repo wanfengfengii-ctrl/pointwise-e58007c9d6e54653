@@ -1,0 +1,9 @@
+{
+  "open": {"canvas_id": "wall", "rows": 1, "cols": 5, "background": "white", "palette": ["white", "black", "blue", "green", "yellow"], "protected": []},
+  "preview": {"canvas_id": "wall", "draft_id": "morning", "edit": {"kind": "point", "cell": [0, 0], "color": "blue"}},
+  "black": {"canvas_id": "wall", "operation_id": "black-line", "edit": {"kind": "point", "cell": [0, 2], "color": "black"}},
+  "blue": {"canvas_id": "wall", "operation_id": "left-blue", "edit": {"kind": "fill", "seed": [0, 0], "color": "blue"}},
+  "undo_black": {"canvas_id": "wall", "operation_id": "remove-line", "target_id": "black-line"},
+  "green": {"canvas_id": "wall", "operation_id": "right-green", "edit": {"kind": "fill", "seed": [0, 4], "color": "green"}},
+  "undo_blue": {"canvas_id": "wall", "operation_id": "remove-blue", "target_id": "left-blue"}
+}
